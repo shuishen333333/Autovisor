@@ -5,6 +5,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 from modules.browser import create_browser_session
+from modules.login import is_login_page
 from modules.lesson_navigation import (
     CATALOGS,
     detect_catalog,
@@ -29,7 +30,7 @@ async def check_browser(config, logger, cookie_path: str) -> int:
                 timeout=15000,
             )
             await session.page.wait_for_timeout(1000)
-            if "passport.zhihuishu.com/login" in session.page.url:
+            if is_login_page(session.page.url):
                 logger.warn("Chrome 已连接,但智慧树登录状态无效.", shift=True)
                 return 1
             logger.info(f"浏览器检查通过: {await session.page.title()}", shift=True)

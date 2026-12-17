@@ -33,7 +33,7 @@ class Config:
             self.course_match_rule = re.compile("https://[-A-Za-z0-9+&@#/%?=~_|!:,.;]+[-A-Za-z0-9+&@#/%=~_|]")
             self.course_urls = self.get_course_urls()
         # 登录
-        self.login_url = "https://passport.zhihuishu.com/login"
+        self.login_url = "https://login.zhihuishu.com/?origin=zhs"
         self.block_js = '''return document.getElementsByClassName("yidun_jigsaw")[0].src'''
         self.bg_js = '''return document.getElementsByClassName("yidun_bg-img")[0].src'''
         # 弹窗

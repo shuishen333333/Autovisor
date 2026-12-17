@@ -20,7 +20,7 @@ class _Context:
     def __init__(self, cookies):
         self.cookies_payload = cookies
 
-    async def cookies(self, urls):
+    async def cookies(self, urls=None):
         return self.cookies_payload
 
 
@@ -73,6 +73,20 @@ class CookiePersistenceTests(unittest.IsolatedAsyncioTestCase):
         await Autovisor.persist_login_cookies(_Context(None))
         self.assertEqual(self.save_cookies.call_count, 0)
         self.assertEqual(self.logger.events, [])
+
+    async def test_saves_cookies_from_new_zhihuishu_subdomains(self):
+        payload = [
+            {"name": "SESSION", "domain": "login.zhihuishu.com", "path": "/", "value": "a"},
+            {"name": "study", "domain": "wisdom-mooc.zhihuishu.com", "path": "/", "value": "b"},
+            {"name": "root", "domain": ".zhihuishu.com", "path": "/", "value": "c"},
+            {"name": "other", "domain": "example.com", "path": "/", "value": "d"},
+        ]
+        await Autovisor.persist_login_cookies(_Context(payload))
+        saved = self.save_cookies.call_args[0][0]
+        self.assertEqual(
+            {cookie["name"] for cookie in saved},
+            {"SESSION", "study", "root"},
+        )
 
     async def test_save_failure_is_logged_and_not_raised(self):
         self.save_cookies.side_effect = OSError("disk full")

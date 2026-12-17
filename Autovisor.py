@@ -54,11 +54,16 @@ COOKIE_PATH = get_runtime_path("data", "cookies.json")
 ZHS_COOKIE_URLS = [
     "https://www.zhihuishu.com",
     "https://passport.zhihuishu.com",
+    "https://login.zhihuishu.com",
     "https://onlineweb.zhihuishu.com",
     "https://studyvideoh5.zhihuishu.com",
     "https://studywisdomh5.zhihuishu.com",
+    "https://wisdom-mooc.zhihuishu.com",
     "https://fusioncourseh5.zhihuishu.com",
     "https://hike.zhihuishu.com",
+    "https://aistudy.zhihuishu.com",
+    "https://studyservice-api.zhihuishu.com",
+    "https://ai-smart-course-student-pro.zhihuishu.com",
 ]
 
 
@@ -85,10 +90,22 @@ def remember_login_cookies(cookies) -> None:
     _saved_cookies = _cookies_signature(cookies)
 
 
+def _filter_zhihuishu_cookies(cookies):
+    """只保留智慧树域下的 Cookie，避免把其它站点的凭证写进登录文件."""
+    result = []
+    for cookie in cookies or []:
+        domain = str(cookie.get("domain") or "").strip().lower().lstrip(".")
+        if domain == "zhihuishu.com" or domain.endswith(".zhihuishu.com"):
+            result.append(cookie)
+    return result
+
+
 async def persist_login_cookies(context: BrowserContext) -> None:
     """凭证有变化时才写盘: 登录完成、Cookie 续期后立即保存, 中断也不丢。"""
     global _saved_cookies
-    cookies = await context.cookies(ZHS_COOKIE_URLS)
+    # 新版登录/学习页分布在 login / wisdom-mooc / aistudy 等多个子域，
+    # 只按固定 URL 列表取会漏掉 host-only Cookie，导致下次启动被判定为未登录。
+    cookies = _filter_zhihuishu_cookies(await context.cookies())
     signature = _cookies_signature(cookies)
     if signature is None or signature == _saved_cookies:
         return

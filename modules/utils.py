@@ -65,7 +65,7 @@ def save_cookies(cookies, filename="cookies.json"):
 def load_cookies(filename="cookies.json"):
     """从文件加载 Cookies"""
     try:
-        with open(filename, 'r') as f:
+        with open(filename, 'r', encoding="utf-8") as f:
             return json.load(f)
     except FileNotFoundError:
         return None
